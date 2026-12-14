@@ -1,158 +1,364 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { PRODUCT_CARDS } from '../data/studioData'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ArrowRight, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 
-gsap.registerPlugin(ScrollTrigger)
+import materialsBrass from '../assets/studio/materials-brass.jpg'
+import showerExperience from '../assets/studio/shower-experience.jpg'
+import craftWashbasinVanity from '../assets/studio/craft-washbasin-vanity.jpg'
+import craftBrassFaucet from '../assets/studio/craft-brass-faucet.jpg'
+import craftMirrorLighting from '../assets/studio/craft-mirror-lighting.jpg'
+import craftTowelHardware from '../assets/studio/craft-towel-hardware.jpg'
+import craftSoapAccessories from '../assets/studio/craft-soap-accessories.jpg'
+import craftStoneSamples from '../assets/studio/craft-stone-samples.jpg'
+import craftVanityStorage from '../assets/studio/craft-vanity-storage.jpg'
+import craftCeramicSanitaryware from '../assets/studio/craft-ceramic-sanitaryware.jpg'
+
+const MATERIAL_GALLERY_ITEMS = [
+  {
+    id: 'travertine-washbasin-vanity',
+    title: 'Carved Travertine Basin & Vanity',
+    category: 'Washbasins & Vanities',
+    materialTag: 'Travertine & Walnut',
+    finishNote: 'Floating Vanity',
+    image: craftWashbasinVanity,
+    material: 'Honed Roman Travertine & Fluted American Walnut',
+    dimensions: '1200 × 520 × 480 mm',
+    description:
+      'Sculpted oval travertine countertop vessel resting atop a monolithic stone slab and custom fluted walnut soft-close cabinetry.',
+    finishes: ['Roman Travertine', 'Fluted Walnut', 'Champagne Brass'],
+  },
+  {
+    id: 'knurled-brass-basin-mixer',
+    title: 'Knurled Wall-Mounted Basin Mixer',
+    category: 'Faucets & Taps',
+    materialTag: 'Knurled Brass',
+    finishNote: 'PVD Satin Gold',
+    image: craftBrassFaucet,
+    material: 'Solid Architectural Brass with Diamond-Knurled Control',
+    dimensions: '210 mm Projection • Concealed Valve',
+    description:
+      'Minimalist wall-mounted basin spout paired with a precision-knurled progressive mixer dial for tactile temperature control.',
+    finishes: ['Champagne Brass', 'Brushed Nickel', 'Gunmetal Bronze'],
+  },
+  {
+    id: 'backlit-arch-mirror-sconce',
+    title: 'Arched Halo Mirror & Alabaster Sconce',
+    category: 'Mirrors & Lighting',
+    materialTag: 'Alabaster & Brass',
+    finishNote: '2700K Halo Glow',
+    image: craftMirrorLighting,
+    material: 'Brushed Brass Frame, Low-Iron Glass & Fluted Alabaster',
+    dimensions: '1100 × 650 mm Mirror • 420 mm Sconce',
+    description:
+      'Warm concealed LED perimeter mirror illumination paired with hand-carved fluted alabaster glass wall lighting.',
+    finishes: ['Champagne Brass', 'Honed Alabaster', 'Aged Bronze'],
+  },
+  {
+    id: 'heated-brass-towel-rail',
+    title: 'Heated Brass Towel Rail & Hook',
+    category: 'Accessories & Hardware',
+    materialTag: 'Heated Brass Rail',
+    finishNote: 'Waffle Linen',
+    image: craftTowelHardware,
+    material: 'Solid Brushed Champagne Brass Hydronic/Electric Rail',
+    dimensions: '780 × 540 × 95 mm',
+    description:
+      'Architectural ladder towel warmer and matching solid brass robe hook engineered for subtle radiant warmth and clean wall lines.',
+    finishes: ['Champagne Brass', 'Brushed Steel', 'Matte Obsidian'],
+  },
+  {
+    id: 'travertine-soap-accessories',
+    title: 'Travertine Tray & Apothecary Set',
+    category: 'Vanity Accessories',
+    materialTag: 'Amber Glass & Stone',
+    finishNote: 'Brass Pump',
+    image: craftSoapAccessories,
+    material: 'Hand-Milled Travertine, Amber Glass & Olive Wood',
+    dimensions: '320 × 180 × 28 mm Tray',
+    description:
+      'Refillable dark amber apothecary dispensers fitted with weighted brushed brass pumps alongside carved natural travertine vessels.',
+    finishes: ['Cream Travertine', 'Amber Glass', 'Satin Brass'],
+  },
+  {
+    id: 'architectural-stone-samples',
+    title: 'Marble, Slate & Metal Swatch Library',
+    category: 'Materials & Finishes',
+    materialTag: 'Stone & Metal',
+    finishNote: 'Studio Palette',
+    image: craftStoneSamples,
+    material: 'Roman Travertine, Calacatta Gold, Cleft Slate & PVD Metals',
+    dimensions: 'Bespoke Suite Material Curation',
+    description:
+      'Curated architectural slab and hardware pairings combining natural stone porosity, bookmatched veining, and tactile metal finishes.',
+    finishes: ['Calacatta Gold', 'Cleft Slate', 'Knurled Brass'],
+  },
+  {
+    id: 'recessed-travertine-storage',
+    title: 'Illuminated Travertine Niche & Cabinetry',
+    category: 'Storage & Fittings',
+    materialTag: 'Backlit Storage',
+    finishNote: 'Fluted Oak',
+    image: craftVanityStorage,
+    material: 'Honed Travertine Masonry, Brushed Bronze & Fluted Oak',
+    dimensions: 'Custom Architectural Wall Integration',
+    description:
+      'Recessed warm LED-lit travertine shelving with ultra-slim bronze ledges and bespoke fluted timber storage below.',
+    finishes: ['Honed Travertine', 'Brushed Bronze', 'Natural Oak'],
+  },
+  {
+    id: 'floor-standing-gooseneck-mixer',
+    title: 'Freestanding Gooseneck Mixer',
+    category: 'Architectural Tapware',
+    materialTag: 'Brushed Brass',
+    finishNote: 'Floor-Standing',
+    image: materialsBrass,
+    material: 'Solid Architectural Brass with Multi-Layer PVD Finish',
+    dimensions: '960 mm Height • Hand Shower Included',
+    description:
+      'Sculpted floor-standing gooseneck tapware featuring a matching micro-perforated hand shower and progressive lever.',
+    finishes: ['Champagne Brass', 'Brushed Nickel', 'Gunmetal Bronze'],
+  },
+  {
+    id: 'calacatta-rainfall-wetroom',
+    title: 'Calacatta Marble Rainfall Wet Room',
+    category: 'Architectural Showers',
+    materialTag: 'Calacatta Marble',
+    finishNote: 'Matte Obsidian',
+    image: showerExperience,
+    material: 'Bookmatched Veined Marble & Powder-Coated Brass',
+    dimensions: 'Custom Architectural Walk-In Suite',
+    description:
+      'Floor-to-ceiling warm marble matched with recessed matte-black rainfall plates, six side body jets, and linear drainage.',
+    finishes: ['Warm Calacatta', 'Matte Black Brass', 'Linear Steel'],
+  },
+  {
+    id: 'wall-hung-ceramic-flush-plate',
+    title: 'Rimless Ceramic & Brass Flush Plate',
+    category: 'Sanitaryware & Plates',
+    materialTag: 'Vitreous Ceramic',
+    finishNote: 'Brass Actuator',
+    image: craftCeramicSanitaryware,
+    material: 'Matte Alabaster Vitreous Ceramic & Solid Brass Plate',
+    dimensions: '540 × 365 × 350 mm',
+    description:
+      'Concealed-cistern rimless wall-hung ceramic sanitaryware paired with a precision-milled brushed champagne brass dual-flush plate.',
+    finishes: ['Alabaster Matte', 'Champagne Brass', 'Roman Travertine'],
+  },
+]
+
+function getResponsiveLayout() {
+  if (typeof window === 'undefined') return { visible: 5, widthPct: 20 }
+  if (window.innerWidth >= 1024) return { visible: 5, widthPct: 20 }
+  if (window.innerWidth >= 640) return { visible: 3, widthPct: 100 / 3 }
+  return { visible: 1, widthPct: 76 }
+}
 
 export default function ProductCardsSection({ onSelectProduct }) {
-  const [startIdx, setStartIdx] = useState(0)
-  const [spotlightOffset, setSpotlightOffset] = useState(1) // 2nd card elevated by default like frame 017
-  const sectionRef = useRef(null)
-  const headerRef = useRef(null)
+  const [layout, setLayout] = useState(getResponsiveLayout)
+  const [offset, setOffset] = useState(0)
+  const [expanded, setExpanded] = useState(false)
+  const prefersReducedMotion = useReducedMotion()
 
-  const total = PRODUCT_CARDS.length
+  const total = MATERIAL_GALLERY_ITEMS.length
+  const maxOffset = Math.max(0, total - layout.visible)
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from(headerRef.current, {
-        y: 30,
-        opacity: 0,
-        duration: 0.85,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 80%',
-          once: true,
-        },
-      })
-    }, sectionRef)
+    const onResize = () => {
+      const next = getResponsiveLayout()
+      setLayout(next)
+      setOffset((prev) => Math.min(prev, Math.max(0, total - next.visible)))
+    }
+    window.addEventListener('resize', onResize, { passive: true })
+    return () => window.removeEventListener('resize', onResize)
+  }, [total])
 
-    return () => ctx.revert()
-  }, [])
+  const stepSize = layout.visible >= 3 ? 3 : 1
+  const canPrev = offset > 0
+  const canNext = offset < maxOffset
 
-  const prev = () => setStartIdx((i) => (i - 1 + total) % total)
-  const next = () => setStartIdx((i) => (i + 1) % total)
+  const handlePrev = () => {
+    setOffset((prev) => Math.max(0, prev - stepSize))
+  }
 
-  const visible = [0, 1, 2, 3].map((offset) => {
-    const idx = (startIdx + offset) % total
-    return { ...PRODUCT_CARDS[idx], offset }
-  })
+  const handleNext = () => {
+    setOffset((prev) => Math.min(maxOffset, prev + stepSize))
+  }
+
+  const scrollToArchitecturalDetails = () => {
+    const el = document.querySelector('#design')
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' })
+    } else {
+      onSelectProduct?.(MATERIAL_GALLERY_ITEMS[0])
+    }
+  }
+
+  const renderTile = (item, idx) => (
+    <button
+      type="button"
+      onClick={() => onSelectProduct?.(item)}
+      aria-label={`Inspect ${item.title}`}
+      className="group relative block aspect-square w-full overflow-hidden bg-[#EAE5DB] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#141311] cursor-pointer"
+    >
+      <img
+        src={item.image}
+        alt={item.title}
+        loading={idx < 5 ? 'eager' : 'lazy'}
+        className="h-full w-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-107"
+      />
+
+      {/* Frosted Ivory Hover Overlay Inspired by the Reference */}
+      <div className="absolute inset-0 flex flex-col items-center justify-between bg-[#F6F3ED]/78 backdrop-blur-[2px] p-4 text-center opacity-0 transition-opacity duration-350 ease-out group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span className="mt-2 text-[10px] font-medium tracking-[0.2em] uppercase text-[#141311]">
+          View Material
+        </span>
+
+        <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#141311]/75 text-[#141311] transition-transform duration-300 group-hover:scale-105">
+          <Plus className="w-4 h-4 stroke-[1.5]" />
+        </span>
+
+        <div className="mb-1">
+          <p className="text-[11px] font-medium tracking-[0.08em] text-[#141311]">
+            {item.materialTag}
+          </p>
+          <p className="mt-0.5 text-[10px] tracking-[0.12em] uppercase text-[#6E685F]">
+            {item.finishNote}
+          </p>
+        </div>
+      </div>
+    </button>
+  )
 
   return (
     <section
-      ref={sectionRef}
-      className="relative bg-[#F2EEE6] py-20 md:py-28 overflow-hidden"
+      aria-label="Materials and Craftsmanship"
+      className="relative bg-[#F6F3ED] pt-8 pb-10 md:pt-12 md:pb-14 lg:pt-14 lg:pb-16 overflow-hidden"
     >
-      <div className="mx-auto max-w-[1360px] px-6 md:px-12">
-        {/* Header */}
-        <div ref={headerRef} className="mb-12 md:mb-14">
-          <span className="block text-[10px] tracking-[0.26em] uppercase text-[#6E685F] mb-2">
-            Materials and Craftsmanship
-          </span>
-          <h2 className="font-display text-2xl sm:text-3xl lg:text-[2.35rem] tracking-[0.07em] text-[#141311] uppercase font-normal">
-            Product Collection Cards
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
+        {/* Centered Editorial Header Matching Reference */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto max-w-2xl text-center mb-8 md:mb-10 px-2"
+        >
+          <h2 className="font-editorial text-[2.15rem] sm:text-[2.65rem] lg:text-[3rem] font-normal tracking-[0.015em] leading-[1.12] text-[#141311]">
+            Materials &amp; Craftsmanship
           </h2>
-        </div>
 
-        {/* 4-Card Carousel with Elevated Spotlight Card */}
-        <div className="relative">
-          <button
-            onClick={prev}
-            aria-label="Previous products"
-            className="hidden lg:flex absolute -left-6 top-[44%] -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full bg-white text-[#141311] shadow-[0_8px_24px_rgba(20,18,15,0.12)] border border-[#E5DFD3] transition-all duration-300 hover:scale-105 hover:bg-[#141311] hover:text-white cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5 stroke-[1.5]" />
-          </button>
+          <p className="mt-3.5 text-sm sm:text-[15px] font-light leading-[1.65] text-[#6E685F]">
+            Explore sculpted stone resin, brushed champagne brass, natural
+            travertine, and fine ceramic textures crafted for timeless bath
+            architecture.
+          </p>
 
           <button
-            onClick={next}
-            aria-label="Next products"
-            className="hidden lg:flex absolute -right-6 top-[44%] -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full bg-white text-[#141311] shadow-[0_8px_24px_rgba(20,18,15,0.12)] border border-[#E5DFD3] transition-all duration-300 hover:scale-105 hover:bg-[#141311] hover:text-white cursor-pointer"
+            type="button"
+            onClick={scrollToArchitecturalDetails}
+            className="mt-4 inline-flex items-center gap-2 text-xs font-normal tracking-[0.06em] text-[#141311] transition-opacity duration-300 hover:opacity-65 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#141311] cursor-pointer group"
           >
-            <ChevronRight className="w-5 h-5 stroke-[1.5]" />
+            <span>Explore material specifications</span>
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
           </button>
+        </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 items-center lg:px-6">
-            <AnimatePresence mode="popLayout" initial={false}>
-              {visible.map((card) => {
-                const isSpotlight = card.offset === spotlightOffset
-                return (
-                  <motion.div
-                    key={card.id}
-                    layout
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{
-                      opacity: 1,
-                      y: isSpotlight ? -14 : 0,
-                      scale: isSpotlight ? 1.035 : 0.98,
-                    }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    onMouseEnter={() => setSpotlightOffset(card.offset)}
-                    onClick={() => onSelectProduct(card)}
-                    className={`group cursor-pointer bg-white transition-shadow duration-500 ${
-                      isSpotlight
-                        ? 'z-10 shadow-[0_24px_56px_-18px_rgba(20,18,15,0.2)]'
-                        : 'shadow-[0_10px_28px_-12px_rgba(20,18,15,0.1)] hover:shadow-[0_18px_40px_-14px_rgba(20,18,15,0.16)]'
-                    }`}
-                  >
-                    <div className="aspect-square overflow-hidden bg-[#EAE5DB]">
-                      <img
-                        src={card.image}
-                        alt={card.title}
-                        className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-106"
-                      />
+        {/* Horizontal 5-Tile Gallery Strip OR Expanded Material Grid */}
+        <AnimatePresence mode="wait" initial={false}>
+          {!expanded ? (
+            <motion.div
+              key="carousel-strip"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="relative"
+            >
+              <div className="overflow-hidden">
+                <motion.div
+                  className="flex w-full will-change-transform"
+                  animate={{ x: `-${offset * layout.widthPct}%` }}
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { duration: 0.72, ease: [0.22, 1, 0.36, 1] }
+                  }
+                >
+                  {MATERIAL_GALLERY_ITEMS.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      style={{ width: `${layout.widthPct}%` }}
+                      className="flex-none px-1.5 sm:px-2"
+                    >
+                      {renderTile(item, idx)}
                     </div>
-                    <div className="px-5 py-4 bg-white">
-                      <h3 className="font-display text-sm sm:text-[15px] tracking-[0.09em] text-[#141311] uppercase">
-                        {card.title}
-                      </h3>
-                      <p className="mt-1 text-[10px] tracking-[0.16em] uppercase text-[#6E685F]">
-                        {card.category}
-                      </p>
-                    </div>
-                  </motion.div>
-                )
-              })}
-            </AnimatePresence>
-          </div>
-        </div>
+                  ))}
+                </motion.div>
+              </div>
 
-        {/* Mobile Arrows + 5-Segment Track Indicator Matching Frame 017 */}
-        <div className="mt-12 flex items-center justify-center gap-4">
-          <button
-            onClick={prev}
-            aria-label="Previous products mobile"
-            className="flex lg:hidden h-9 w-9 items-center justify-center rounded-full bg-white text-[#141311] border border-[#E5DFD3] shadow-sm cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4 stroke-[1.5]" />
-          </button>
-
-          <div className="flex items-center w-48 sm:w-80 h-[2px] bg-[#D6CFC2] overflow-hidden">
-            {Array.from({ length: 5 }).map((_, i) => {
-              const activeSeg = startIdx % 5
-              return (
+              {/* Left Circular Arrow Control */}
+              {canPrev && (
                 <button
-                  key={i}
-                  onClick={() => setStartIdx(i % total)}
-                  aria-label={`Product slider position ${i + 1}`}
-                  className={`h-full flex-1 transition-colors duration-300 cursor-pointer ${
-                    activeSeg === i ? 'bg-[#141311]' : 'bg-transparent hover:bg-[#ACA496]'
-                  }`}
-                />
-              )
-            })}
-          </div>
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Previous materials"
+                  className="flex absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full bg-white/95 text-[#141311] shadow-[0_6px_20px_rgba(20,18,15,0.16)] border border-[#E5DFD3] transition-all duration-300 hover:scale-105 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#141311] cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4 stroke-[1.6]" />
+                </button>
+              )}
 
+              {/* Right Circular Arrow Control */}
+              {canNext && (
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Next materials"
+                  className="flex absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full bg-white/95 text-[#141311] shadow-[0_6px_20px_rgba(20,18,15,0.16)] border border-[#E5DFD3] transition-all duration-300 hover:scale-105 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#141311] cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4 stroke-[1.6]" />
+                </button>
+              )}
+            </motion.div>
+          ) : (
+            <motion.div
+              key="expanded-grid"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 px-1.5 sm:px-2"
+            >
+              {MATERIAL_GALLERY_ITEMS.map((item, idx) => (
+                <motion.div
+                  key={item.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: prefersReducedMotion ? 0 : Math.min(idx * 0.035, 0.25),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  {renderTile(item, idx)}
+                </motion.div>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Bottom Centered CTA Matching Reference */}
+        <div className="mt-7 sm:mt-9 flex justify-center">
           <button
-            onClick={next}
-            aria-label="Next products mobile"
-            className="flex lg:hidden h-9 w-9 items-center justify-center rounded-full bg-white text-[#141311] border border-[#E5DFD3] shadow-sm cursor-pointer"
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            className="group inline-flex items-center gap-2.5 bg-[#ECE7DE]/90 border border-[#DDD5C7] px-6 py-3 text-xs font-normal tracking-[0.08em] text-[#141311] transition-all duration-300 hover:bg-[#141311] hover:text-[#FAF8F4] hover:border-[#141311] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#141311] cursor-pointer"
           >
-            <ChevronRight className="w-4 h-4 stroke-[1.5]" />
+            <span>
+              {expanded ? 'Show gallery strip' : 'Discover more finishes'}
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
           </button>
         </div>
       </div>

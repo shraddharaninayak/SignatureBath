@@ -39,7 +39,7 @@ export default function ExperienceSection({ onExploreExperience }) {
   return (
     <section id="story" ref={sectionRef} className="relative w-full bg-[#F6F3ED]">
       {/* Top Cream Header Band (Matches frame 018) */}
-      <div className="mx-auto max-w-[1360px] px-6 md:px-12 py-8 md:py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="mx-auto max-w-[1360px] px-6 md:px-12 pt-5 pb-7 md:pt-7 md:pb-9 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <h2 className="font-display text-2xl sm:text-3xl lg:text-[2.25rem] tracking-[0.07em] text-[#141311] uppercase font-normal">
           The Signature Experience
         </h2>

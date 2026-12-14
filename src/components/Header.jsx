@@ -3,43 +3,27 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import signatureLogo from '../assets/signature-logo.png'
 
-const NAV_ITEMS = [
+const LEFT_NAV_ITEMS = [
   { label: 'COLLECTIONS', target: '#collections' },
   { label: 'DESIGN', target: '#design' },
   { label: 'OUR STORY', target: '#story' },
-  { label: 'CONTACT', target: '#contact' },
 ]
+
+const RIGHT_NAV_ITEM = { label: 'CONTACT', target: '#contact' }
+
+const ALL_NAV_ITEMS = [...LEFT_NAV_ITEMS, RIGHT_NAV_ITEM]
 
 export default function Header({ onNavigate, onInquire }) {
   const [scrolled, setScrolled] = useState(false)
-  const [overLight, setOverLight] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
-    const updateHeaderTone = () => {
+    const onScroll = () => {
       setScrolled(window.scrollY > 48)
-      const regions = document.querySelectorAll('main section, footer')
-      let lightBg = false
-      for (const el of regions) {
-        const rect = el.getBoundingClientRect()
-        if (rect.top <= 44 && rect.bottom > 44) {
-          const bg = getComputedStyle(el).backgroundColor
-          const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
-          if (m) {
-            const lum = 0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]
-            lightBg = lum > 160
-          }
-        }
-      }
-      setOverLight(lightBg)
     }
-    updateHeaderTone()
-    window.addEventListener('scroll', updateHeaderTone, { passive: true })
-    window.addEventListener('resize', updateHeaderTone, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', updateHeaderTone)
-      window.removeEventListener('resize', updateHeaderTone)
-    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   const handleLinkClick = (target) => {
@@ -50,73 +34,70 @@ export default function Header({ onNavigate, onInquire }) {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 bg-transparent transition-all duration-300 ${
-          scrolled ? 'py-3' : 'py-3.5'
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          scrolled
+            ? 'bg-[#11100E]/88 backdrop-blur-md py-3.5 border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.16)]'
+            : 'bg-transparent py-5 md:py-6'
         }`}
       >
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-6 md:px-12">
-          {/* Brand Logo */}
-          <button
-            onClick={() => handleLinkClick('#hero')}
-            aria-label="The Signature Bath Studio home"
-            className="text-left group focus:outline-none cursor-pointer flex-shrink-0"
+        <div className="relative mx-auto flex max-w-[1440px] items-center justify-between px-6 md:px-10 lg:px-14">
+          {/* Left Desktop Navigation */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-7 xl:gap-9"
           >
-            <img
-              src={signatureLogo}
-              alt="The Signature Bath Studio"
-              className={`h-15 sm:h-15 md:h-16 w-auto object-contain select-none transition-all duration-300 ${
-                overLight
-                  ? 'drop-shadow-[0_1px_4px_rgba(20,19,17,0.88)]'
-                  : 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)]'
-              }`}
-            />
-          </button>
-
-          {/* Center Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-10">
-            {NAV_ITEMS.map((item) => (
+            {LEFT_NAV_ITEMS.map((item) => (
               <button
                 key={item.target}
                 onClick={() => handleLinkClick(item.target)}
-                className={`relative text-[11px] tracking-[0.22em] uppercase transition-colors cursor-pointer py-1 group ${
-                  overLight
-                    ? 'text-[#141311] hover:text-black'
-                    : 'text-[#FAF8F4]/95 hover:text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.55)]'
-                }`}
+                className="relative py-1 text-[11px] font-normal tracking-[0.2em] uppercase text-[#FAF8F4]/92 transition-colors duration-300 hover:text-white cursor-pointer group"
               >
                 {item.label}
-                <span
-                  className={`absolute bottom-0 left-0 h-[1px] w-0 transition-all duration-300 group-hover:w-full ${
-                    overLight ? 'bg-[#141311]' : 'bg-[#FAF8F4]'
-                  }`}
-                />
+                <span className="absolute bottom-0 left-0 h-[1px] w-0 bg-[#FAF8F4] transition-all duration-300 ease-out group-hover:w-full" />
               </button>
             ))}
           </nav>
 
-          {/* Right CTA & Mobile Trigger */}
-          <div className="flex items-center gap-4">
+          {/* Centered Brand Logo (Desktop) / Left-aligned (Mobile & Tablet) */}
+          <button
+            onClick={() => handleLinkClick('#hero')}
+            aria-label="The Signature Bath Studio home"
+            className="lg:absolute lg:left-1/2 lg:-translate-x-1/2 flex-shrink-0 text-left focus:outline-none cursor-pointer transition-opacity duration-300 hover:opacity-90"
+          >
+            <img
+              src={signatureLogo}
+              alt="The Signature Bath Studio"
+              className="h-11 sm:h-12 lg:h-13 w-auto object-contain select-none drop-shadow-[0_1px_10px_rgba(0,0,0,0.35)]"
+            />
+          </button>
+
+          {/* Right Navigation, Consultation CTA & Mobile Menu Trigger */}
+          <div className="flex items-center gap-6 xl:gap-8">
+            <button
+              onClick={() => handleLinkClick(RIGHT_NAV_ITEM.target)}
+              className="hidden lg:inline-block relative py-1 text-[11px] font-normal tracking-[0.2em] uppercase text-[#FAF8F4]/92 transition-colors duration-300 hover:text-white cursor-pointer group"
+            >
+              {RIGHT_NAV_ITEM.label}
+              <span className="absolute bottom-0 left-0 h-[1px] w-0 bg-[#FAF8F4] transition-all duration-300 ease-out group-hover:w-full" />
+            </button>
+
             <button
               onClick={onInquire}
-              className={`hidden sm:inline-flex items-center justify-center border px-5 py-2.5 text-[10px] tracking-[0.22em] uppercase transition-all duration-300 cursor-pointer ${
-                overLight
-                  ? 'border-[#141311]/75 text-[#141311] hover:bg-[#141311] hover:text-[#FAF8F4] hover:border-[#141311]'
-                  : 'border-[#FAF8F4]/70 text-[#FAF8F4] hover:bg-[#FAF8F4] hover:text-[#141311] hover:border-[#FAF8F4] [text-shadow:0_1px_6px_rgba(0,0,0,0.55)] shadow-[0_1px_8px_rgba(0,0,0,0.25)]'
+              className={`hidden sm:inline-flex items-center justify-center border px-4 py-2 text-[10px] font-medium tracking-[0.22em] uppercase text-[#FAF8F4] transition-all duration-300 hover:bg-[#FAF8F4] hover:text-[#141311] hover:border-[#FAF8F4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF8F4]/80 cursor-pointer ${
+                scrolled
+                  ? 'border-[#FAF8F4]/55'
+                  : 'border-[#FAF8F4]/70 bg-[#0D0C0A]/20 backdrop-blur-[2px]'
               }`}
             >
-              Inquire Now
+              Inquire
             </button>
 
             <button
               onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-              className={`lg:hidden p-2 hover:opacity-80 transition-all cursor-pointer ${
-                overLight
-                  ? 'text-[#141311]'
-                  : 'text-[#FAF8F4] drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)]'
-              }`}
+              aria-label="Open navigation menu"
+              className="lg:hidden p-2 -mr-2 text-[#FAF8F4] hover:opacity-80 transition-opacity cursor-pointer"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-5 h-5 stroke-[1.5]" />
             </button>
           </div>
         </div>
@@ -136,19 +117,19 @@ export default function Header({ onNavigate, onInquire }) {
               <img
                 src={signatureLogo}
                 alt="The Signature Bath Studio"
-                className="h-12 w-auto object-contain select-none"
+                className="h-11 w-auto object-contain select-none"
               />
               <button
                 onClick={() => setMobileOpen(false)}
-                aria-label="Close menu"
+                aria-label="Close navigation menu"
                 className="p-2 text-[#FAF8F4]/80 hover:text-white cursor-pointer"
               >
-                <X className="w-6 h-6" />
+                <X className="w-6 h-6 stroke-[1.5]" />
               </button>
             </div>
 
             <div className="flex flex-col gap-7 my-auto">
-              {NAV_ITEMS.map((item, idx) => (
+              {ALL_NAV_ITEMS.map((item, idx) => (
                 <motion.button
                   key={item.target}
                   initial={{ opacity: 0, x: -20 }}

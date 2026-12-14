@@ -1,212 +1,181 @@
-import { useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowRight } from 'lucide-react'
-import heroVideoSrc from '../assets/hero-section.mp4'
+import { useEffect, useRef, useState } from 'react'
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion'
+import heroSanctuary from '../assets/studio/hero-sanctuary.jpg'
+import showerExperience from '../assets/studio/shower-experience.jpg'
+import craftWashbasinVanity from '../assets/studio/craft-washbasin-vanity.jpg'
+import craftVanityStorage from '../assets/studio/craft-vanity-storage.jpg'
 
-gsap.registerPlugin(ScrollTrigger)
+const SLIDE_INTERVAL_MS = 4800
+const CROSSFADE_DURATION = 1.5
+const ZOOM_DURATION = 6.6
+
+const HERO_SLIDES = [
+  {
+    id: 'sanctuary',
+    src: heroSanctuary,
+    alt: 'Sunlit travertine bath sanctuary with freestanding oval bathtub and brushed brass floor mixer',
+    positionClass: 'object-[68%_55%] md:object-center',
+  },
+  {
+    id: 'shower-space',
+    src: showerExperience,
+    alt: 'Calacatta marble walk-in rainfall shower suite with concealed matte-black fittings and side body jets',
+    positionClass: 'object-[48%_50%] md:object-center',
+  },
+  {
+    id: 'washbasin-vanity',
+    src: craftWashbasinVanity,
+    alt: 'Sculpted travertine countertop washbasin and fluted walnut floating vanity with brass wall mixer',
+    positionClass: 'object-[50%_58%] md:object-[50%_58%]',
+  },
+  {
+    id: 'architectural-storage',
+    src: craftVanityStorage,
+    alt: 'Illuminated Roman travertine architectural bath suite with recessed bronze shelving, fluted oak cabinetry, and double stone basins',
+    positionClass: 'object-[50%_46%] md:object-center',
+  },
+]
 
 export default function HeroSection({ ready = true, onExplore }) {
   const sectionRef = useRef(null)
-  const videoRef = useRef(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const prefersReducedMotion = useReducedMotion()
 
+  // Subtle architectural scroll parallax without pinning or scroll-jacking
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  })
+  const mediaY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? ['0%', '0%'] : ['0%', '12%']
+  )
+
+  // Preload all hero slides so crossfades remain instantaneous and stutter-free
   useEffect(() => {
-    const section = sectionRef.current
-    const video = videoRef.current
-    if (!section || !video) return
-
-    // Enforce paused initial state; scrolling strictly controls playback
-    video.pause()
-
-    let ctx = null
-    let mm = null
-    let targetTime = 0
-    let isInitialized = false
-
-    const syncVideoFrame = () => {
-      if (!video || video.readyState < 1 || !Number.isFinite(video.duration)) return
-      if (!video.seeking && Math.abs(video.currentTime - targetTime) > 0.01) {
-        video.currentTime = targetTime
-      }
-    }
-
-    const initScrollTimeline = () => {
-      if (isInitialized) {
-        ScrollTrigger.refresh()
-        return
-      }
-      const duration = video.duration
-      if (!Number.isFinite(duration) || duration <= 0) return
-      isInitialized = true
-
-      video.pause()
-      video.currentTime = 0
-
-      mm = gsap.matchMedia()
-      ctx = gsap.context(() => {
-        const setupPin = (isDesktop) => {
-          const playhead = { time: 0 }
-
-          gsap.set(video, {
-            objectPosition: isDesktop ? '50% 50%' : '50% 45%',
-          })
-
-          const tl = gsap.timeline({
-            defaults: { ease: 'none' },
-            scrollTrigger: {
-              trigger: section,
-              start: 'top top',
-              end: isDesktop ? '+=360%' : '+=240%',
-              pin: true,
-              pinSpacing: true,
-              scrub: 0.45,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              onUpdate: () => {
-                targetTime = Math.min(Math.max(playhead.time, 0), duration - 0.001)
-                syncVideoFrame()
-              },
-            },
-          })
-
-          // Map full video duration linearly across total pinned scroll [0 -> 1]
-          tl.to(
-            playhead,
-            {
-              time: duration - 0.02,
-              duration: 1,
-              ease: 'none',
-            },
-            0
-          )
-
-          // Portrait mobile: smoothly adjust horizontal video object-position to keep key tubs & splashes centered
-          if (!isDesktop) {
-            tl.to(
-              video,
-              {
-                objectPosition: '35% 46%',
-                duration: 0.48,
-                ease: 'sine.inOut',
-              },
-              0.05
-            ).to(
-              video,
-              {
-                objectPosition: '68% 46%',
-                duration: 0.42,
-                ease: 'sine.inOut',
-              },
-              0.55
-            )
-          }
-        }
-
-        mm.add('(min-width: 768px)', () => setupPin(true))
-        mm.add('(max-width: 767px)', () => setupPin(false))
-      }, section)
-
-      gsap.ticker.add(syncVideoFrame)
-      ScrollTrigger.refresh()
-    }
-
-    const onLoadedMetadata = () => {
-      initScrollTimeline()
-    }
-
-    const onSeeked = () => {
-      if (Math.abs(video.currentTime - targetTime) > 0.015) {
-        video.currentTime = targetTime
-      }
-    }
-
-    video.addEventListener('loadedmetadata', onLoadedMetadata)
-    video.addEventListener('loadeddata', onLoadedMetadata)
-    video.addEventListener('seeked', onSeeked)
-
-    if (video.readyState >= 1) {
-      initScrollTimeline()
-    }
-
-    return () => {
-      video.removeEventListener('loadedmetadata', onLoadedMetadata)
-      video.removeEventListener('loadeddata', onLoadedMetadata)
-      video.removeEventListener('seeked', onSeeked)
-      gsap.ticker.remove(syncVideoFrame)
-      if (ctx) ctx.revert()
-      if (mm) mm.revert()
-    }
+    HERO_SLIDES.forEach((slide) => {
+      const img = new Image()
+      img.src = slide.src
+    })
   }, [])
+
+  // Smooth editorial slideshow cadence inspired by the reference
+  useEffect(() => {
+    if (!ready || prefersReducedMotion) return
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length)
+    }, SLIDE_INTERVAL_MS)
+    return () => clearInterval(timer)
+  }, [ready, prefersReducedMotion])
+
+  const currentSlide = HERO_SLIDES[activeIndex]
 
   return (
     <section
       id="hero"
       ref={sectionRef}
-      className="relative h-screen min-h-[620px] w-full overflow-hidden bg-[#0C0B0A]"
+      aria-label="The Signature Bath Studio Hero Showcase"
+      className="relative h-[100svh] min-h-[620px] w-full overflow-hidden bg-[#12110F]"
     >
-      {/* Full-screen scroll-controlled HTML5 video */}
-      <video
-        ref={videoRef}
-        src={heroVideoSrc}
-        muted
-        playsInline
-        preload="auto"
-        disablePictureInPicture
-        className="block h-full w-full object-cover object-center"
-      />
+      {/* Full-bleed crossfading architectural photography */}
+      <motion.div
+        style={{ y: mediaY }}
+        className="absolute inset-0 will-change-transform"
+      >
+        <AnimatePresence mode="sync" initial={false}>
+          <motion.div
+            key={currentSlide.id}
+            initial={{ opacity: 0, scale: 1 }}
+            animate={{
+              opacity: 1,
+              scale: prefersReducedMotion ? 1 : 1.055,
+            }}
+            exit={{ opacity: 0 }}
+            transition={{
+              opacity: {
+                duration: CROSSFADE_DURATION,
+                ease: [0.4, 0, 0.2, 1],
+              },
+              scale: {
+                duration: ZOOM_DURATION,
+                ease: 'linear',
+              },
+            }}
+            className="absolute inset-0 will-change-[opacity,transform]"
+          >
+            <img
+              src={currentSlide.src}
+              alt={currentSlide.alt}
+              fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
+              decoding="async"
+              className={`block h-full w-full object-cover select-none ${currentSlide.positionClass}`}
+            />
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
 
-      {/* Subtle directional gradient scrim purely for text legibility across all scroll frames */}
+      {/* Subtle top & bottom edge scrims for effortless typography and navbar legibility */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#0D0C0A]/85 via-[#0D0C0A]/32 to-transparent md:bg-gradient-to-r md:from-[#0D0C0A]/78 md:via-[#0D0C0A]/34 md:to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-40 bg-gradient-to-b from-[#0D0C0A]/58 via-[#0D0C0A]/22 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[50%] bg-gradient-to-t from-[#0D0C0A]/68 via-[#0D0C0A]/28 to-transparent"
       />
 
-      {/* Luxury Left-Aligned Editorial Typography (fixed & visible throughout hero animation) */}
-      <div className="absolute inset-0 z-20 mx-auto flex max-w-[1400px] items-end md:items-center px-6 pb-9 pt-24 md:px-12 md:pb-0 md:pt-14">
-        <div className="max-w-[330px] sm:max-w-[400px] md:max-w-[440px]">
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-            transition={{ duration: 0.85, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-3xl sm:text-4xl md:text-[3.1rem] lg:text-[3.5rem] tracking-[0.11em] text-[#FAF8F4] uppercase leading-[1.08] font-normal drop-shadow-[0_2px_16px_rgba(0,0,0,0.35)]"
-          >
-            The Art of Immersion
-          </motion.h1>
+      {/* Centered Bottom Editorial Focal Stack */}
+      <div className="relative z-20 mx-auto flex h-full max-w-[1440px] flex-col items-center justify-end px-6 pb-14 sm:pb-16 md:pb-20 text-center">
+        <motion.p
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          animate={
+            ready
+              ? { opacity: 1, y: 0 }
+              : { opacity: 0, y: prefersReducedMotion ? 0 : 14 }
+          }
+          transition={{ duration: 0.9, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="text-[10px] sm:text-[11px] font-normal tracking-[0.28em] uppercase text-[#FAF8F4]/92 [text-shadow:0_1px_12px_rgba(0,0,0,0.45)]"
+        >
+          Where Luxury Meets Everyday Living
+        </motion.p>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-            transition={{ duration: 0.85, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2.5 sm:mt-3 font-editorial text-lg sm:text-xl md:text-[1.4rem] italic tracking-[0.03em] text-[#EAE2D3]"
-          >
-            Where Luxury Meets Everyday Living.
-          </motion.p>
+        <motion.h1
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+          animate={
+            ready
+              ? { opacity: 1, y: 0 }
+              : { opacity: 0, y: prefersReducedMotion ? 0 : 18 }
+          }
+          transition={{ duration: 0.95, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-2.5 sm:mt-3 font-editorial text-[2.5rem] sm:text-[3.35rem] md:text-[4rem] lg:text-[4.5rem] font-normal tracking-[0.015em] leading-[1.06] text-[#FAF8F4] [text-shadow:0_2px_24px_rgba(0,0,0,0.35)]"
+        >
+          The Art of Immersion
+        </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
-            transition={{ duration: 0.85, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-3 sm:mt-4 text-xs sm:text-sm leading-relaxed font-light tracking-[0.02em] text-[#FAF8F4]/88 max-w-[38ch]"
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          animate={
+            ready
+              ? { opacity: 1, y: 0 }
+              : { opacity: 0, y: prefersReducedMotion ? 0 : 14 }
+          }
+          transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-6 sm:mt-7"
+        >
+          <button
+            onClick={onExplore}
+            className="inline-flex items-center justify-center bg-[#FAF8F4] border border-[#FAF8F4] px-8 py-3.5 text-[10px] sm:text-[11px] font-medium tracking-[0.22em] uppercase text-[#141311] transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-transparent hover:text-[#FAF8F4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF8F4]/85 focus-visible:ring-offset-2 focus-visible:ring-offset-[#12110F] cursor-pointer"
           >
-            Discover thoughtfully curated bath spaces, premium fittings, and timeless designs that transform everyday rituals into extraordinary experiences.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-            transition={{ duration: 0.85, delay: 0.46, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 sm:mt-7"
-          >
-            <button
-              onClick={onExplore}
-              className="group inline-flex items-center gap-3.5 border border-[#FAF8F4]/70 bg-[#0D0C0A]/35 backdrop-blur-[2px] px-5 py-3 sm:px-7 sm:py-3.5 text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#FAF8F4] transition-all duration-300 hover:bg-[#FAF8F4] hover:text-[#141311] hover:border-[#FAF8F4] cursor-pointer"
-            >
-              <span>Explore Our Collection</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1.5" />
-            </button>
-          </motion.div>
-        </div>
+            Explore Collection
+          </button>
+        </motion.div>
       </div>
     </section>
   )

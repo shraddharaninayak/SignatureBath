@@ -1,6 +1,7 @@
 import heroSanctuary from '../assets/studio/hero-sanctuary.jpg'
 import signatureBathtub from '../assets/studio/signature-bathtub.jpg'
 import waterImmersion from '../assets/studio/water-immersion.jpg'
+import showerExperience from '../assets/studio/shower-experience.jpg'
 import experiencePanorama from '../assets/studio/experience-panorama.jpg'
 import tubOrganic from '../assets/studio/tub-organic.jpg'
 import tubClassic from '../assets/studio/tub-classic.jpg'
@@ -149,6 +150,50 @@ export const IMMERSION_MODES = [
 ]
 
 export const WATER_IMMERSION_IMAGE = waterImmersion
+export const SHOWER_EXPERIENCE_IMAGE = showerExperience
+
+export const SHOWER_MODES = [
+  {
+    id: 'art-of-showering',
+    label: 'SHOWER EXPERIENCE',
+    heading: 'THE ART OF SHOWERING',
+    description:
+      'Discover the beauty of immersive rainfall, precision water flow, and exceptional shower experiences.',
+    rainWeight: 1.0,
+    jetWeight: 1.0,
+    mistWeight: 0.75,
+  },
+  {
+    id: 'immersive-rainfall',
+    label: 'SHOWER EXPERIENCE',
+    heading: 'IMMERSIVE RAINFALL',
+    description:
+      'Precision ceiling nozzles release a tranquil, balanced downpour illuminated by warm architectural cove light.',
+    rainWeight: 1.15,
+    jetWeight: 0.35,
+    mistWeight: 0.85,
+  },
+  {
+    id: 'precision-jets',
+    label: 'SHOWER EXPERIENCE',
+    heading: 'CONTOURED BODY JETS',
+    description:
+      'Six recessed wall outlets channel smooth, aerated side streams across natural veined marble.',
+    rainWeight: 0.65,
+    jetWeight: 1.25,
+    mistWeight: 0.6,
+  },
+  {
+    id: 'thermal-mist',
+    label: 'SHOWER EXPERIENCE',
+    heading: 'THERMAL WATER FLOW',
+    description:
+      'Gentle mist, quiet linear drainage, and reflective marble surfaces turn daily rituals into sanctuary.',
+    rainWeight: 0.85,
+    jetWeight: 0.75,
+    mistWeight: 1.1,
+  },
+]
 
 export const MATERIALS_DATA = {
   eyebrow: 'ARCHITECTURAL DETAILS',
