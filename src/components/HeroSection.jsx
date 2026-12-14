@@ -153,23 +153,23 @@ export default function HeroSection({ ready = true, onExplore }) {
         playsInline
         preload="auto"
         disablePictureInPicture
-        className="block h-full w-full object-cover object-center brightness-[1.12] contrast-[1.06] saturate-[1.08]"
+        className="block h-full w-full object-cover object-center"
       />
 
-      {/* Light, localized scrim behind typography only so the showroom remains bright and vibrant */}
+      {/* Subtle directional gradient scrim purely for text legibility across all scroll frames */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(0deg,rgba(12,11,10,0.56)_0%,rgba(12,11,10,0.22)_26%,rgba(12,11,10,0)_46%)] md:bg-[linear-gradient(90deg,rgba(12,11,10,0.44)_0%,rgba(12,11,10,0.18)_28%,rgba(12,11,10,0)_50%)]"
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#0D0C0A]/85 via-[#0D0C0A]/32 to-transparent md:bg-gradient-to-r md:from-[#0D0C0A]/78 md:via-[#0D0C0A]/34 md:to-transparent"
       />
 
       {/* Luxury Left-Aligned Editorial Typography (fixed & visible throughout hero animation) */}
-      <div className="absolute inset-0 z-20 mx-auto flex max-w-[1400px] items-end md:items-center px-6 pb-7 pt-24 md:px-12 md:pb-0 md:pt-14">
-        <div className="max-w-[320px] sm:max-w-[390px] md:max-w-[440px]">
+      <div className="absolute inset-0 z-20 mx-auto flex max-w-[1400px] items-end md:items-center px-6 pb-9 pt-24 md:px-12 md:pb-0 md:pt-14">
+        <div className="max-w-[330px] sm:max-w-[400px] md:max-w-[440px]">
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
             animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.85, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-[1.75rem] sm:text-4xl md:text-[3.1rem] lg:text-[3.5rem] tracking-[0.11em] text-[#FAF8F4] uppercase leading-[1.08] font-normal [text-shadow:0_2px_18px_rgba(0,0,0,0.55)]"
+            className="font-display text-3xl sm:text-4xl md:text-[3.1rem] lg:text-[3.5rem] tracking-[0.11em] text-[#FAF8F4] uppercase leading-[1.08] font-normal drop-shadow-[0_2px_16px_rgba(0,0,0,0.35)]"
           >
             The Art of Immersion
           </motion.h1>
@@ -178,7 +178,7 @@ export default function HeroSection({ ready = true, onExplore }) {
             initial={{ opacity: 0, y: 20 }}
             animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.85, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2 sm:mt-3 font-editorial text-base sm:text-xl md:text-[1.4rem] italic tracking-[0.03em] text-[#F3ECE0] [text-shadow:0_1px_12px_rgba(0,0,0,0.6)]"
+            className="mt-2.5 sm:mt-3 font-editorial text-lg sm:text-xl md:text-[1.4rem] italic tracking-[0.03em] text-[#EAE2D3]"
           >
             Where Luxury Meets Everyday Living.
           </motion.p>
@@ -187,7 +187,7 @@ export default function HeroSection({ ready = true, onExplore }) {
             initial={{ opacity: 0, y: 18 }}
             animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
             transition={{ duration: 0.85, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2.5 sm:mt-4 text-[11.5px] sm:text-sm leading-relaxed font-light tracking-[0.02em] text-[#FAF8F4]/95 max-w-[36ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.65)]"
+            className="mt-3 sm:mt-4 text-xs sm:text-sm leading-relaxed font-light tracking-[0.02em] text-[#FAF8F4]/88 max-w-[38ch]"
           >
             Discover thoughtfully curated bath spaces, premium fittings, and timeless designs that transform everyday rituals into extraordinary experiences.
           </motion.p>
@@ -196,11 +196,11 @@ export default function HeroSection({ ready = true, onExplore }) {
             initial={{ opacity: 0, y: 16 }}
             animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
             transition={{ duration: 0.85, delay: 0.46, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-4 sm:mt-7"
+            className="mt-6 sm:mt-7"
           >
             <button
               onClick={onExplore}
-              className="group inline-flex items-center gap-3.5 border border-[#FAF8F4]/80 bg-[#0D0C0A]/25 backdrop-blur-[2px] px-5 py-2.5 sm:px-7 sm:py-3.5 text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#FAF8F4] transition-all duration-300 hover:bg-[#FAF8F4] hover:text-[#141311] hover:border-[#FAF8F4] cursor-pointer [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]"
+              className="group inline-flex items-center gap-3.5 border border-[#FAF8F4]/70 bg-[#0D0C0A]/35 backdrop-blur-[2px] px-5 py-3 sm:px-7 sm:py-3.5 text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#FAF8F4] transition-all duration-300 hover:bg-[#FAF8F4] hover:text-[#141311] hover:border-[#FAF8F4] cursor-pointer"
             >
               <span>Explore Our Collection</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1.5" />
