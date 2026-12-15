@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Cinzel", Georgia, serif;
-  --font-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-ui: "Montserrat", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --color-alabaster: #F6F3ED;
-  --color-ivory: #FAF8F4;
-  --color-travertine: #ECE7DE;
-  --color-obsidian: #0B0B0A;
-  --color-charcoal: #141311;
-  --color-taupe: #6E685F;
-  --color-brass: #B89B72;
+  --color-paper: #FBFAF8;
+  --color-surface: #F2F0EA;
+  --color-placeholder: #EAE7E1;
+  --color-ink: #1A1917;
+  --color-ink-muted: #6B6660;
+  --color-line: #E4E0D9;
+  --color-line-strong: #C9C3B8;
+  --color-obsidian: #000000;
 }
 
 @layer base {
@@ -22,79 +22,27 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #F6F3ED;
-    color: #141311;
+    background-color: #FBFAF8;
+    color: #1A1917;
     overflow-x: hidden;
   }
 }
 
-.font-display {
-  font-family: var(--font-display);
+.font-ui {
+  font-family: var(--font-ui);
 }
 
-.font-editorial {
-  font-family: var(--font-editorial);
-}
-
-/* Custom hairline arrow hover animation */
+/* Architectural editorial underline link */
 .editorial-link {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
+  font-family: var(--font-ui);
   font-size: 0.7rem;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 500;
-  transition: opacity 0.3s ease;
-}
-
-.editorial-link svg {
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.editorial-link:hover svg {
-  transform: translateX(5px);
-}
-
-/* Subtle organic water ripple keyframes */
-@keyframes rippleExpand {
-  0% {
-    transform: translate(-50%, -50%) scale(0.85);
-    opacity: 0.38;
-  }
-  70% {
-    opacity: 0.14;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1.45);
-    opacity: 0;
-  }
-}
-
-@keyframes slowDrift {
-  0%, 100% {
-    transform: scale(1.03) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: scale(1.08) translate3d(-1%, -0.6%, 0);
-  }
-}
-
-@keyframes causticFloat {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(8px, -10px, 0) scale(1.04);
-  }
-}
-
-.animate-ken-burns {
-  animation: slowDrift 18s ease-in-out infinite;
-}
-
-.animate-caustic {
-  animation: causticFloat 7s ease-in-out infinite;
+  transition: opacity 0.25s ease;
 }
 
 /* Hide scrollbars cleanly where horizontal tracks exist */

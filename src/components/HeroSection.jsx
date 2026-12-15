@@ -1,180 +1,76 @@
-import { useEffect, useRef, useState } from 'react'
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'framer-motion'
-import heroSanctuary from '../assets/studio/hero-sanctuary.jpg'
-import showerExperience from '../assets/studio/shower-experience.jpg'
-import craftWashbasinVanity from '../assets/studio/craft-washbasin-vanity.jpg'
-import craftVanityStorage from '../assets/studio/craft-vanity-storage.jpg'
+import { motion, useReducedMotion } from 'framer-motion'
+import { HERO_FEATURE_IMAGE, HERO_HOTSPOTS } from '../data/studioData'
 
-const SLIDE_INTERVAL_MS = 4800
-const CROSSFADE_DURATION = 1.5
-const ZOOM_DURATION = 6.6
-
-const HERO_SLIDES = [
-  {
-    id: 'sanctuary',
-    src: heroSanctuary,
-    alt: 'Sunlit travertine bath sanctuary with freestanding oval bathtub and brushed brass floor mixer',
-    positionClass: 'object-[68%_55%] md:object-center',
-  },
-  {
-    id: 'shower-space',
-    src: showerExperience,
-    alt: 'Calacatta marble walk-in rainfall shower suite with concealed matte-black fittings and side body jets',
-    positionClass: 'object-[48%_50%] md:object-center',
-  },
-  {
-    id: 'washbasin-vanity',
-    src: craftWashbasinVanity,
-    alt: 'Sculpted travertine countertop washbasin and fluted walnut floating vanity with brass wall mixer',
-    positionClass: 'object-[50%_58%] md:object-[50%_58%]',
-  },
-  {
-    id: 'architectural-storage',
-    src: craftVanityStorage,
-    alt: 'Illuminated Roman travertine architectural bath suite with recessed bronze shelving, fluted oak cabinetry, and double stone basins',
-    positionClass: 'object-[50%_46%] md:object-center',
-  },
-]
-
-export default function HeroSection({ ready = true, onExplore }) {
-  const sectionRef = useRef(null)
-  const [activeIndex, setActiveIndex] = useState(0)
+export default function HeroSection({
+  ready = true,
+  onExplore,
+  onSelectHotspot,
+}) {
   const prefersReducedMotion = useReducedMotion()
-
-  // Subtle architectural scroll parallax without pinning or scroll-jacking
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  })
-  const mediaY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    prefersReducedMotion ? ['0%', '0%'] : ['0%', '12%']
-  )
-
-  // Preload all hero slides so crossfades remain instantaneous and stutter-free
-  useEffect(() => {
-    HERO_SLIDES.forEach((slide) => {
-      const img = new Image()
-      img.src = slide.src
-    })
-  }, [])
-
-  // Smooth editorial slideshow cadence inspired by the reference
-  useEffect(() => {
-    if (!ready || prefersReducedMotion) return
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length)
-    }, SLIDE_INTERVAL_MS)
-    return () => clearInterval(timer)
-  }, [ready, prefersReducedMotion])
-
-  const currentSlide = HERO_SLIDES[activeIndex]
 
   return (
     <section
       id="hero"
-      ref={sectionRef}
-      aria-label="The Signature Bath Studio Hero Showcase"
-      className="relative h-[100svh] min-h-[620px] w-full overflow-hidden bg-[#12110F]"
+      aria-label="The Signature Bath Studio Hero"
+      className="relative w-full h-[84svh] min-h-[560px] lg:h-[715px] xl:h-[760px] mt-[96px] lg:mt-0 overflow-hidden bg-[#1A1917]"
     >
-      {/* Full-bleed crossfading architectural photography */}
-      <motion.div
-        style={{ y: mediaY }}
-        className="absolute inset-0 will-change-transform"
-      >
-        <AnimatePresence mode="sync" initial={false}>
-          <motion.div
-            key={currentSlide.id}
-            initial={{ opacity: 0, scale: 1 }}
-            animate={{
-              opacity: 1,
-              scale: prefersReducedMotion ? 1 : 1.055,
-            }}
-            exit={{ opacity: 0 }}
-            transition={{
-              opacity: {
-                duration: CROSSFADE_DURATION,
-                ease: [0.4, 0, 0.2, 1],
-              },
-              scale: {
-                duration: ZOOM_DURATION,
-                ease: 'linear',
-              },
-            }}
-            className="absolute inset-0 will-change-[opacity,transform]"
-          >
-            <img
-              src={currentSlide.src}
-              alt={currentSlide.alt}
-              fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
-              decoding="async"
-              className={`block h-full w-full object-cover select-none ${currentSlide.positionClass}`}
-            />
-          </motion.div>
-        </AnimatePresence>
-      </motion.div>
-
-      {/* Subtle top & bottom edge scrims for effortless typography and navbar legibility */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-40 bg-gradient-to-b from-[#0D0C0A]/58 via-[#0D0C0A]/22 to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[50%] bg-gradient-to-t from-[#0D0C0A]/68 via-[#0D0C0A]/28 to-transparent"
+      {/* Full-bleed edge-to-edge luxury bath suite photograph */}
+      <img
+        src={HERO_FEATURE_IMAGE}
+        alt="Sunlit Roman travertine sanctuary with sculpted freestanding bath and brushed champagne brass floor mixer"
+        fetchPriority="high"
+        className="block h-full w-full object-cover object-[66%_54%] lg:object-center select-none"
       />
 
-      {/* Centered Bottom Editorial Focal Stack */}
-      <div className="relative z-20 mx-auto flex h-full max-w-[1440px] flex-col items-center justify-end px-6 pb-14 sm:pb-16 md:pb-20 text-center">
-        <motion.p
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-          animate={
-            ready
-              ? { opacity: 1, y: 0 }
-              : { opacity: 0, y: prefersReducedMotion ? 0 : 14 }
-          }
-          transition={{ duration: 0.9, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="text-[10px] sm:text-[11px] font-normal tracking-[0.28em] uppercase text-[#FAF8F4]/92 [text-shadow:0_1px_12px_rgba(0,0,0,0.45)]"
-        >
-          Where Luxury Meets Everyday Living
-        </motion.p>
+      {/* Subtle lower-third dark scrim for typography legibility */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-black/68 via-black/30 to-transparent"
+      />
 
-        <motion.h1
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          animate={
-            ready
-              ? { opacity: 1, y: 0 }
-              : { opacity: 0, y: prefersReducedMotion ? 0 : 18 }
-          }
-          transition={{ duration: 0.95, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-2.5 sm:mt-3 font-editorial text-[2.5rem] sm:text-[3.35rem] md:text-[4rem] lg:text-[4.5rem] font-normal tracking-[0.015em] leading-[1.06] text-[#FAF8F4] [text-shadow:0_2px_24px_rgba(0,0,0,0.35)]"
+      {/* Interactive LUSSO-Style Circular Hotspots (Desktop & Mobile positioned clear of text) */}
+      {HERO_HOTSPOTS.map((spot) => (
+        <button
+          key={spot.id}
+          type="button"
+          onClick={() => onSelectHotspot?.(spot)}
+          aria-label={`Shop ${spot.title}`}
+          className={`group absolute -translate-x-1/2 -translate-y-1/2 z-20 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/85 bg-black/55 backdrop-blur-[2px] transition-transform duration-300 hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer ${spot.posClass}`}
         >
-          The Art of Immersion
-        </motion.h1>
+          <span className="h-2.5 w-2.5 rounded-full bg-white transition-transform duration-300 group-hover:scale-125" />
+        </button>
+      ))}
 
+      {/* Centered Lower-Third Uppercase Extended Typography */}
+      <div className="absolute inset-x-0 bottom-0 z-20 mx-auto max-w-[820px] px-6 pb-9 sm:pb-12 lg:pb-11 text-center">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-          animate={
-            ready
-              ? { opacity: 1, y: 0 }
-              : { opacity: 0, y: prefersReducedMotion ? 0 : 14 }
-          }
-          transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-6 sm:mt-7"
+          animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         >
-          <button
-            onClick={onExplore}
-            className="inline-flex items-center justify-center bg-[#FAF8F4] border border-[#FAF8F4] px-8 py-3.5 text-[10px] sm:text-[11px] font-medium tracking-[0.22em] uppercase text-[#141311] transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-transparent hover:text-[#FAF8F4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF8F4]/85 focus-visible:ring-offset-2 focus-visible:ring-offset-[#12110F] cursor-pointer"
-          >
-            Explore Collection
-          </button>
+          <p className="font-ui text-[10px] sm:text-[11px] font-medium tracking-[0.18em] uppercase text-white/95">
+            A New Perspective On
+          </p>
+
+          <h1 className="mt-2 font-ui text-xl sm:text-3xl lg:text-[2.15rem] font-medium tracking-[0.14em] uppercase text-white leading-[1.2]">
+            The Art of Immersion
+          </h1>
+
+          <p className="mt-3 mx-auto max-w-[60ch] font-ui text-[10px] sm:text-[11px] font-normal tracking-[0.12em] uppercase leading-[1.65] text-white/90">
+            Our Signature Collection unites sculpted stone bathtubs, travertine
+            vanities, and precision brassware, each crafted with enduring
+            architectural calm.
+          </p>
+
+          <div className="mt-5 sm:mt-6">
+            <button
+              type="button"
+              onClick={onExplore}
+              className="inline-flex items-center justify-center bg-[#FFFFFF] text-[#1A1917] px-7 py-3 font-ui text-[11px] font-medium tracking-[0.16em] uppercase transition-colors duration-250 hover:bg-[#F2F0EA] focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+            >
+              Shop Now
+            </button>
+          </div>
         </motion.div>
       </div>
     </section>

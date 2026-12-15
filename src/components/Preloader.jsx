@@ -6,26 +6,26 @@ export default function Preloader({ visible }) {
       {visible && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0D0C0B] text-[#F6F3ED]"
+          exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#000000] text-[#FBFAF8]"
         >
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="text-center px-6"
           >
-            <p className="text-[10px] tracking-[0.42em] uppercase text-[#B89B72] mb-3">
-              The Art of Immersion
-            </p>
-            <h1 className="font-display text-2xl sm:text-3xl md:text-4xl tracking-[0.26em] uppercase font-normal">
-              Signature Bath Studio
+            <h1 className="font-ui text-xl sm:text-2xl md:text-3xl tracking-[0.3em] uppercase font-medium">
+              SIGNATURE
             </h1>
+            <p className="mt-2 font-ui text-[9px] tracking-[0.38em] uppercase text-[#A7A199]">
+              The Bath Studio
+            </p>
             <motion.div
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-6 mx-auto h-[1px] w-48 origin-center bg-gradient-to-r from-transparent via-[#B89B72] to-transparent"
+              transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-5 mx-auto h-[1px] w-36 origin-center bg-white/40"
             />
           </motion.div>
         </motion.div>

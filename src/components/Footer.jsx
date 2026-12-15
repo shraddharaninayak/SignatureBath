@@ -1,17 +1,27 @@
+import { useState } from 'react'
+import { ChevronDown, Plus, Minus } from 'lucide-react'
 import signatureLogo from '../assets/signature-logo.png'
 
-const FOOTER_NAV = [
-  { label: 'COLLECTIONS', target: '#collections' },
-  { label: 'DESIGN', target: '#design' },
-  { label: 'OUR STORY', target: '#story' },
-  { label: 'CONTACT', target: '#contact' },
+const USEFUL_LINKS = [
+  { label: 'About The Studio', target: '#story' },
+  { label: 'Freestanding Baths', target: '#categories' },
+  { label: 'Designer Washbasins', target: '#categories' },
+  { label: 'Vanity Units', target: '#materials' },
+  { label: 'Rainfall Showers', target: '#categories' },
+  { label: 'PVD Brassware', target: '#materials' },
+  { label: 'As Seen In The Studio', target: '#lookbook' },
+  { label: 'The Design Edit', target: '#design-edit' },
+  { label: 'Trade & Architects', action: 'inquire' },
+  { label: 'Book Private Viewing', action: 'inquire' },
+  { label: 'Contact Us', target: '#contact' },
 ]
 
-const STUDIO_LINKS = [
-  'Freestanding Tubs',
-  'Whirlpool & Spa',
-  'Sanitaryware & Basins',
+const LEGAL_LINKS = [
+  'Sitemap',
   'Privacy Policy',
+  'Cookie Policy',
+  'Terms & Conditions',
+  'Stone Care Guide',
 ]
 
 function SocialIcon({ name }) {
@@ -24,7 +34,13 @@ function SocialIcon({ name }) {
       )
     case 'Instagram':
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-3.5 h-3.5">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          className="w-3.5 h-3.5"
+        >
           <rect x="3" y="3" width="18" height="18" rx="5" />
           <circle cx="12" cy="12" r="4" />
           <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
@@ -47,108 +63,296 @@ function SocialIcon({ name }) {
 }
 
 export default function Footer({ onNavigate, onOpenInquiry }) {
+  const [newsletterEmail, setNewsletterEmail] = useState('')
+  const [subscribed, setSubscribed] = useState(false)
+  const [openAccordion, setOpenAccordion] = useState(null)
+
+  const handleSubscribe = (e) => {
+    e.preventDefault()
+    if (!newsletterEmail.trim()) return
+    setSubscribed(true)
+    setNewsletterEmail('')
+  }
+
+  const handleUsefulClick = (item) => {
+    if (item.action === 'inquire') {
+      onOpenInquiry?.()
+    } else if (item.target) {
+      onNavigate?.(item.target)
+    }
+  }
+
+  const toggleAccordion = (key) => {
+    setOpenAccordion((prev) => (prev === key ? null : key))
+  }
+
+  const newsletterBlock = (
+    <div>
+      <h3 className="font-ui text-xs sm:text-[13px] font-medium tracking-[0.14em] uppercase text-[#FFFFFF]">
+        Exclusive Inspiration, Curated For You
+      </h3>
+      <p className="mt-2.5 text-xs text-[#A7A199] leading-relaxed max-w-sm">
+        Sign up for design inspiration, showroom previews, and new stone &amp;
+        brassware releases.
+      </p>
+
+      {!subscribed ? (
+        <form
+          onSubmit={handleSubscribe}
+          className="mt-6 flex items-center justify-between border-b border-[#FFFFFF]/45 pb-2.5"
+        >
+          <input
+            type="email"
+            required
+            value={newsletterEmail}
+            onChange={(e) => setNewsletterEmail(e.target.value)}
+            placeholder="EMAIL"
+            aria-label="Newsletter email address"
+            className="w-full bg-transparent text-xs text-white placeholder:font-ui placeholder:text-[10px] placeholder:tracking-[0.16em] placeholder:text-[#A7A199] focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="ml-4 font-ui text-[10px] font-medium tracking-[0.16em] uppercase text-[#FFFFFF] hover:opacity-70 transition-opacity flex-shrink-0 cursor-pointer"
+          >
+            Subscribe
+          </button>
+        </form>
+      ) : (
+        <p className="mt-6 text-xs text-[#D8D3CA] border-b border-[#2A2927] pb-2.5">
+          Thank you for subscribing to The Signature Bath Studio updates.
+        </p>
+      )}
+
+      <p className="mt-3 text-[11px] text-[#A7A199]">
+        By signing up you agree to our{' '}
+        <button
+          type="button"
+          onClick={onOpenInquiry}
+          className="underline underline-offset-2 hover:text-white cursor-pointer"
+        >
+          privacy policy
+        </button>
+        .
+      </p>
+    </div>
+  )
+
   return (
-    <footer className="relative bg-[#0B0B0A] text-[#FAF8F4] overflow-hidden">
-      {/* Subtle dark architectural marble / water-vein atmospheric glow */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-25"
-        style={{
-          background:
-            'radial-gradient(ellipse at 18% 40%, rgba(184,155,114,0.16) 0%, transparent 50%), radial-gradient(ellipse at 82% 75%, rgba(255,255,255,0.08) 0%, transparent 45%)',
-        }}
-      />
+    <footer className="bg-[#000000] text-[#D8D3CA]">
+      <div className="mx-auto max-w-[1400px] px-6 sm:px-8 lg:px-10 pt-14 pb-10 lg:pt-16">
+        {/* Mobile Layout: Newsletter First + Collapsible Accordions (Exact LUSSO Mobile Footer) */}
+        <div className="lg:hidden space-y-8">
+          {newsletterBlock}
 
-      <div className="relative z-10 mx-auto max-w-[1360px] px-6 md:px-12 pt-16 pb-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-12">
-          {/* Left Column: Brand Logo + Tagline + Contact Us Outline Button */}
-          <div className="lg:col-span-5">
-            <img
-              src={signatureLogo}
-              alt="The Signature Bath Studio"
-              className="h-16 sm:h-20 w-auto object-contain select-none"
-            />
-            <div className="my-5 h-[1px] w-full max-w-xs bg-white/15" />
-            <p className="text-xs tracking-[0.22em] uppercase text-[#D8D1C5]">
-              The Art of Immersion.
-            </p>
-            <div className="mt-7">
+          <div className="divide-y divide-[#2A2927] border-t border-b border-[#2A2927]">
+            {/* GET IN TOUCH */}
+            <div>
               <button
-                onClick={onOpenInquiry}
-                className="border border-white/55 px-7 py-3 text-[10px] tracking-[0.24em] uppercase text-[#FAF8F4] transition-all duration-300 hover:bg-[#FAF8F4] hover:text-[#0B0B0A] hover:border-[#FAF8F4] cursor-pointer"
+                type="button"
+                onClick={() => toggleAccordion('touch')}
+                className="w-full py-4 flex items-center justify-between font-ui text-[11px] font-medium tracking-[0.16em] uppercase text-white cursor-pointer"
               >
-                Contact Us
+                <span>Get In Touch</span>
+                {openAccordion === 'touch' ? (
+                  <Minus className="w-4 h-4 stroke-[1.5]" />
+                ) : (
+                  <Plus className="w-4 h-4 stroke-[1.5]" />
+                )}
               </button>
+              {openAccordion === 'touch' && (
+                <div className="pb-5 space-y-3 text-xs text-[#D8D3CA]">
+                  <p>+91 98200 44120</p>
+                  <p>concierge@signaturebathstudio.com</p>
+                  <p>appointments@signaturebathstudio.com</p>
+                  <div className="flex items-center gap-2.5 pt-2">
+                    {['Facebook', 'Instagram', 'LinkedIn', 'YouTube'].map(
+                      (s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={onOpenInquiry}
+                          aria-label={s}
+                          className="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
+                        >
+                          <SocialIcon name={s} />
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
 
-          {/* Right Column: Top Nav + Sub-Columns */}
-          <div className="lg:col-span-7 flex flex-col justify-between">
-            <div className="flex flex-wrap items-center gap-6 sm:gap-10 pb-5 border-b border-white/15">
-              {FOOTER_NAV.map((item) => (
-                <button
-                  key={item.target}
-                  onClick={() => onNavigate(item.target)}
-                  className="text-[11px] tracking-[0.22em] uppercase text-[#FAF8F4]/90 hover:text-[#B89B72] transition-colors cursor-pointer"
-                >
-                  {item.label}
-                </button>
-              ))}
+            {/* USEFUL LINKS */}
+            <div>
+              <button
+                type="button"
+                onClick={() => toggleAccordion('links')}
+                className="w-full py-4 flex items-center justify-between font-ui text-[11px] font-medium tracking-[0.16em] uppercase text-white cursor-pointer"
+              >
+                <span>Useful Links</span>
+                {openAccordion === 'links' ? (
+                  <Minus className="w-4 h-4 stroke-[1.5]" />
+                ) : (
+                  <Plus className="w-4 h-4 stroke-[1.5]" />
+                )}
+              </button>
+              {openAccordion === 'links' && (
+                <ul className="pb-5 space-y-2.5 text-xs">
+                  {USEFUL_LINKS.map((item) => (
+                    <li key={item.label}>
+                      <button
+                        type="button"
+                        onClick={() => handleUsefulClick(item)}
+                        className="text-[#D8D3CA] hover:text-white cursor-pointer"
+                      >
+                        {item.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-7">
-              <div>
-                <ul className="space-y-2.5">
-                  {STUDIO_LINKS.map((label) => (
+            {/* LEGAL */}
+            <div>
+              <button
+                type="button"
+                onClick={() => toggleAccordion('legal')}
+                className="w-full py-4 flex items-center justify-between font-ui text-[11px] font-medium tracking-[0.16em] uppercase text-white cursor-pointer"
+              >
+                <span>Legal</span>
+                {openAccordion === 'legal' ? (
+                  <Minus className="w-4 h-4 stroke-[1.5]" />
+                ) : (
+                  <Plus className="w-4 h-4 stroke-[1.5]" />
+                )}
+              </button>
+              {openAccordion === 'legal' && (
+                <ul className="pb-5 space-y-2.5 text-xs">
+                  {LEGAL_LINKS.map((label) => (
                     <li key={label}>
                       <button
-                        onClick={() =>
-                          label === 'Privacy Policy'
-                            ? onOpenInquiry()
-                            : onNavigate('#collections')
-                        }
-                        className="text-xs tracking-[0.06em] text-[#B9B2A6] hover:text-white transition-colors cursor-pointer"
+                        type="button"
+                        onClick={onOpenInquiry}
+                        className="text-[#D8D3CA] hover:text-white cursor-pointer"
                       >
                         {label}
                       </button>
                     </li>
                   ))}
                 </ul>
-              </div>
-
-              <div>
-                <p className="text-[11px] tracking-[0.22em] uppercase text-[#FAF8F4] mb-2">
-                  Contact
-                </p>
-                <p className="text-xs text-[#B9B2A6] leading-relaxed mb-5">
-                  The Signature Bath Studio Showroom
-                  <br />
-                  Private Architectural Appointments Daily
-                </p>
-
-                <p className="text-[10px] tracking-[0.22em] uppercase text-[#FAF8F4]/80 mb-3">
-                  Follow Us
-                </p>
-                <div className="flex items-center gap-3">
-                  {['Facebook', 'Instagram', 'LinkedIn', 'YouTube'].map((label) => (
-                    <button
-                      key={label}
-                      onClick={onOpenInquiry}
-                      aria-label={label}
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 text-white/80 transition-all duration-300 hover:border-white hover:bg-white hover:text-[#0B0B0A] cursor-pointer"
-                    >
-                      <SocialIcon name={label} />
-                    </button>
-                  ))}
-                </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Bottom Copyright Row */}
-        <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#8E877D]">
-          <p>2026 The Signature Bath Studio. All Rights Reserved.</p>
-          <p className="tracking-[0.06em]">Luxury Bath &amp; Sanitaryware Studio.</p>
+        {/* Desktop 3-Column Upper Layout (Exact LUSSO Footer Columns) */}
+        <div className="hidden lg:grid lg:grid-cols-12 gap-12">
+          {/* Left Column: Contact, Socials & Copyright */}
+          <div className="lg:col-span-4 space-y-6 text-xs leading-relaxed">
+            <p className="max-w-xs text-[#D8D3CA]">
+              Experience the architectural calm of The Signature Bath Studio and
+              let us help you craft a space of enduring elegance.
+            </p>
+
+            <p className="text-[#FFFFFF]">
+              <a href="tel:+919820044120" className="hover:underline">
+                +91 98200 44120
+              </a>
+            </p>
+
+            <div className="space-y-1 text-[#D8D3CA]">
+              <p>concierge@signaturebathstudio.com</p>
+              <p>appointments@signaturebathstudio.com</p>
+              <p>projects@signaturebathstudio.com</p>
+            </div>
+
+            <div className="flex items-center gap-2.5 pt-1">
+              {['Facebook', 'Instagram', 'LinkedIn', 'YouTube'].map((label) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={onOpenInquiry}
+                  aria-label={label}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
+                >
+                  <SocialIcon name={label} />
+                </button>
+              ))}
+            </div>
+
+            <p className="text-[11px] text-[#A7A199] max-w-xs leading-relaxed pt-2">
+              © 2026 The Signature Bath Studio. All curations and architectural
+              specifications are presented exclusively by The Signature Bath
+              Studio. All rights reserved.
+            </p>
+          </div>
+
+          {/* Middle Column: Vertical Useful Links Stack */}
+          <div className="lg:col-span-4">
+            <ul className="space-y-2.5 text-xs">
+              {USEFUL_LINKS.map((item) => (
+                <li key={item.label}>
+                  <button
+                    type="button"
+                    onClick={() => handleUsefulClick(item)}
+                    className="text-[#D8D3CA] hover:text-white transition-colors cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Right Column: Newsletter Signup */}
+          <div className="lg:col-span-4">{newsletterBlock}</div>
+        </div>
+
+        {/* Lower Centered Brand Emblem */}
+        <div className="mt-14 mb-10 flex flex-col items-center justify-center text-center">
+          <img
+            src={signatureLogo}
+            alt="The Signature Bath Studio"
+            className="h-12 sm:h-14 w-auto object-contain select-none opacity-95"
+          />
+          <p className="lg:hidden mt-4 text-[11px] text-[#A7A199] max-w-xs leading-relaxed">
+            © 2026 The Signature Bath Studio. All rights reserved.
+          </p>
+        </div>
+
+        {/* Bottom Region & Legal Row */}
+        <div className="pt-6 border-t border-[#2A2927] flex flex-col lg:flex-row items-center lg:items-end justify-between gap-6 text-[11px] text-[#A7A199]">
+          <div className="text-center lg:text-left space-y-2">
+            <button
+              type="button"
+              onClick={onOpenInquiry}
+              className="inline-flex items-center gap-1.5 text-xs text-white underline underline-offset-4 cursor-pointer"
+            >
+              <span>India (₹)</span>
+              <ChevronDown className="w-3.5 h-3.5" />
+            </button>
+            <p className="leading-relaxed">
+              The Signature Bath Studio Flagship Gallery • Architectural Design
+              District
+              <br />
+              Private Showroom Appointments Daily: 10:30 AM – 7:30 PM
+            </p>
+          </div>
+
+          <div className="hidden lg:flex flex-wrap items-center gap-6">
+            {LEGAL_LINKS.map((label) => (
+              <button
+                key={label}
+                type="button"
+                onClick={onOpenInquiry}
+                className="text-[#D8D3CA] hover:text-white transition-colors cursor-pointer"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

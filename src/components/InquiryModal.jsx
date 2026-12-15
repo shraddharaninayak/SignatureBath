@@ -47,22 +47,22 @@ export default function InquiryModal({ open, initialInterest, onClose }) {
             exit={{ opacity: 0, y: 14, scale: 0.98 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg bg-[#F6F3ED] text-[#141311] p-7 sm:p-10 shadow-2xl"
+            className="relative w-full max-w-lg bg-[#FBFAF8] text-[#1A1917] p-7 sm:p-10 shadow-2xl"
           >
             <button
               onClick={handleClose}
               aria-label="Close inquiry modal"
-              className="absolute top-5 right-5 flex h-9 w-9 items-center justify-center rounded-full border border-[#D7CFC1] text-[#141311] hover:bg-[#141311] hover:text-white transition-colors cursor-pointer"
+              className="absolute top-5 right-5 flex h-9 w-9 items-center justify-center rounded-full border border-[#D7D2C9] text-[#1A1917] hover:bg-[#1A1917] hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
             {!submitted ? (
               <>
-                <span className="block text-[10px] tracking-[0.26em] uppercase text-[#6E685F] mb-2">
+                <span className="block font-ui text-[10px] tracking-[0.2em] uppercase text-[#6B6660] mb-2">
                   The Signature Bath Studio
                 </span>
-                <h3 className="font-display text-2xl sm:text-3xl tracking-[0.08em] uppercase">
+                <h3 className="font-ui text-xl sm:text-2xl font-medium tracking-[0.12em] uppercase">
                   Private Consultation
                 </h3>
                 <p className="mt-2 text-xs sm:text-sm text-[#5B554D] font-light">
@@ -157,7 +157,7 @@ export default function InquiryModal({ open, initialInterest, onClose }) {
             ) : (
               <div className="py-10 text-center">
                 <CheckCircle2 className="w-11 h-11 text-[#B89B72] mx-auto mb-4 stroke-[1.4]" />
-                <h4 className="font-display text-2xl tracking-[0.08em] uppercase text-[#141311]">
+                <h4 className="font-ui text-xl font-medium tracking-[0.12em] uppercase text-[#1A1917]">
                   Request Received
                 </h4>
                 <p className="mt-3 text-sm text-[#5B554D] font-light max-w-sm mx-auto leading-relaxed">
